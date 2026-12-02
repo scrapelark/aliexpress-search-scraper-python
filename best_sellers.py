@@ -14,7 +14,7 @@ SHIP_TO = "US"
 CURRENCY = "USD"
 
 COLUMNS = [
-    "totalSoldCount", "price", "priceWithoutNewShopperDeal", "newShopperDeal", "currency", "rating",
+    "totalSoldCount", "price", "originalPrice", "priceWithoutNewShopperDeal", "newShopperDeal", "currency", "rating",
     "shipFrom", "deliveryDaysMin", "deliveryDaysMax", "isChoice", "keywords", "title", "productUrl",
 ]
 
@@ -43,10 +43,11 @@ for product in best.values():
 # The search sorts each keyword by orders; totalSoldCount is the exact number, so sort on it across keywords.
 ranked = sorted(best.values(), key=lambda p: p.get("totalSoldCount") or 0, reverse=True)
 
-print(f"{'Orders':>8} {'Price':>8} {'Without deal':>12} {'Stars':>5}  From  Title")
+print(f"{'Orders':>8} {'Price':>8} {'Crossed-out':>11} {'Without deal':>12} {'Stars':>5}  From  Title")
 for p in ranked[:20]:
     print(
-        f"{show(p.get('totalSoldCount')):>8} {show(p['price']):>8} {show(p.get('priceWithoutNewShopperDeal')):>12}"
+        f"{show(p.get('totalSoldCount')):>8} {show(p['price']):>8} {show(p.get('originalPrice')):>11}"
+        f" {show(p.get('priceWithoutNewShopperDeal')):>12}"
         f" {show(p.get('rating'), 1):>5}  {p.get('shipFrom') or '?':<4}  {p['title'][:50]}"
     )
 

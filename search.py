@@ -14,7 +14,7 @@ SHIP_TO = "US"  # prices, filters and delivery marks are for this country
 CURRENCY = "USD"
 
 COLUMNS = [
-    "rank", "price", "priceWithoutNewShopperDeal", "newShopperDeal", "currency", "totalSoldCount",
+    "rank", "price", "originalPrice", "priceWithoutNewShopperDeal", "newShopperDeal", "currency", "totalSoldCount",
     "rating", "shipFrom", "deliveryDaysMin", "deliveryDaysMax", "isChoice", "isAd", "title", "productUrl",
 ]
 
@@ -26,11 +26,13 @@ else:
 
 products = sorted(run_search(run_input), key=lambda p: p["rank"])
 
-# "Without deal" is the price without the new-shopper deal: what a repeat buyer likely pays.
-print(f"{'Rank':>4} {'Price':>8} {'Without deal':>12} {'Orders':>7} {'Stars':>5}  From  Title")
+# "Crossed-out" is the price before the discount. "Without deal" is the price without the new-shopper deal: what a
+# repeat buyer likely pays; "?" when the card marks the deal but does not show the saving.
+print(f"{'Rank':>4} {'Price':>8} {'Crossed-out':>11} {'Without deal':>12} {'Orders':>7} {'Stars':>5}  From  Title")
 for p in products:
     print(
-        f"{p['rank']:>4} {show(p['price']):>8} {show(p.get('priceWithoutNewShopperDeal')):>12}"
+        f"{p['rank']:>4} {show(p['price']):>8} {show(p.get('originalPrice')):>11}"
+        f" {show(p.get('priceWithoutNewShopperDeal')):>12}"
         f" {show(p.get('totalSoldCount')):>7} {show(p.get('rating'), 1):>5}"
         f"  {p.get('shipFrom') or '?':<4}  {p['title'][:50]}"
     )
