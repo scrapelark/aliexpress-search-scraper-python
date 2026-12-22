@@ -82,11 +82,11 @@ Rank    Price Crossed-out Without deal  Orders Stars  From  Title
 Saved 20 rows to .../aliexpress-search-scraper-python/results.csv
 ```
 
-The products go to `results.csv`. "Crossed-out" is the price before the discount. "Without deal" is the price without
-the new-shopper deal; `?` means the card marks a new-shopper deal but does not show the saving. Where a card shows it,
-price + saving was the crossed-out price on every card we checked (176 of 176, 3 Dec 2026), so for `?` rows the
-crossed-out price is the best guess of what a repeat buyer pays. Without a deal it is just a sale for everyone: in the
-full run, rank 14 costs $5.95 for everyone, not $11.90.
+The products go to `results.csv`. "Crossed-out" is the price before the discount. "Without deal" is the price plus
+the new-shopper saving on the card; `?` means the card marks a new-shopper deal but does not show the saving. Where a card
+shows it, price + saving was the crossed-out price on every card we checked (176 of 176, 3 Dec 2026). So take it as the
+highest price: other shoppers can be shown a lower one. Without a deal it is just a sale for everyone: in the full run,
+rank 14 costs $5.95 for everyone, not $11.90.
 
 ## 2. Best sellers: `best_sellers.py`
 
@@ -138,16 +138,17 @@ itself in [Apify Console > Schedules](https://console.apify.com/schedules) and r
 
 AliExpress treats a logged-out visitor as a new shopper, and many products show a first-order deal ("New shoppers save
 $27.34"). That is not what you pay on a second order. In 7 test searches on 3 Dec 2026 (US, UK, Canada and Australia),
-72% of 650 cards were new-shopper deals. `newShopperDeal` marks them, and `priceWithoutNewShopperDeal` gives the price a
-repeat buyer likely pays (empty when the card does not show the saving; then use `originalPrice`). Use it for margins
-and price history. The full story, with numbers:
+72% of 650 cards were new-shopper deals. `newShopperDeal` marks them, and `priceWithoutNewShopperDeal` adds the
+saving back, which gives the crossed-out price (empty when the card does not show the saving). For the price other
+shoppers are shown, send the product to the
+[details scraper](https://apify.com/scrapelark/aliexpress-product-details). The full story, with numbers:
 [Most AliExpress prices you scrape are new-shopper deals](https://dev.to/scrapelark/most-aliexpress-prices-you-scrape-are-new-shopper-deals-2ipn).
 
 ## Next: every variant and shipping option
 
 A search card has one price. For every variant (color, size) with its own price and stock, and every shipping option
 for your country, send the `productUrl` values to the
-[AliExpress Product Details Scraper](https://apify.com/scrapelark/aliexpress-product-details) ($7 per 1,000 products):
+[AliExpress Product Details Scraper](https://apify.com/scrapelark/aliexpress-product-details) ($3 per 1,000 products):
 
 ```python
 import os
@@ -162,7 +163,7 @@ products = run_search({"searchQueries": ["wireless earbuds"], "maxResults": 5, "
 client = ApifyClient(os.environ["APIFY_TOKEN"])
 run = client.actor("scrapelark/aliexpress-product-details").call(
     run_input={"productUrls": [{"url": p["productUrl"]} for p in products], "shipTo": "US", "currency": "USD"},
-    max_total_charge_usd=Decimal("0.04"),  # 5 products at $0.007
+    max_total_charge_usd=Decimal("0.02"),  # 5 products at $0.003
 )
 for product in client.dataset(run.default_dataset_id).iterate_items():
     if product["status"] == "ok":

@@ -26,8 +26,8 @@ else:
 
 products = sorted(run_search(run_input), key=lambda p: p["rank"])
 
-# "Crossed-out" is the price before the discount. "Without deal" is the price without the new-shopper deal: what a
-# repeat buyer likely pays; "?" when the card marks the deal but does not show the saving.
+# "Crossed-out" is the price before the discount. "Without deal" adds the new-shopper saving back, which
+# gives the crossed-out price; "?" when the card marks the deal but does not show the saving.
 print(f"{'Rank':>4} {'Price':>8} {'Crossed-out':>11} {'Without deal':>12} {'Orders':>7} {'Stars':>5}  From  Title")
 for p in products:
     print(
